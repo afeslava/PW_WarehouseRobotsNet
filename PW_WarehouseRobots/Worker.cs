@@ -140,7 +140,7 @@ namespace PW_WarehouseRobots
         {
             try
             {
-                using (var scope = _scopeFactory.CreateScope())
+                await  using (var scope = _scopeFactory.CreateAsyncScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<PW_WarehouseContext>();
                     var printerClient = scope.ServiceProvider.GetRequiredService<SocketPrinterClient>();
