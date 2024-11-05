@@ -10,7 +10,11 @@ string connectionString = builder.Configuration.GetConnectionString("PWWarehouse
 //    options.UseSqlServer(connectionString));
 
 builder.Services.AddDbContext<PW_WarehouseContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString, sqlOptions =>
+    {
+        sqlOptions.CommandTimeout(60); // Set command timeout to 60 seconds
+    }));
+
 
 
 builder.Services.AddHostedService<Worker>();

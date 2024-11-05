@@ -6,7 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace Imectools.DBPW_Management.DbMethods
 {
-    public class  PrintingDBMethods
+    public class PrintingDBMethods
     {
         protected readonly PW_WarehouseContext _dbContext;
         public PrintingDBMethods(PW_WarehouseContext dbContext)
@@ -18,7 +18,7 @@ namespace Imectools.DBPW_Management.DbMethods
         /// </summary>
         /// <param name="robotId"></param>
         /// <returns></returns>
-        public  async Task<PRINTERS_QUEUE?> GetNextRecord(int? robotId)
+        public async Task<PRINTERS_QUEUE?> GetNextRecordAsync(int? robotId)
         {
             var query = _dbContext.PRINTERS_QUEUEs.AsQueryable();
             if (robotId.HasValue)
@@ -41,6 +41,48 @@ namespace Imectools.DBPW_Management.DbMethods
             }
             return next;
 
+        }
+
+        public async Task<int?> CreateTestingRecordToPrintAsync()
+        {
+            try
+            {
+                
+                PRINT_SPOOLER spool = await _dbContext.PRINT_SPOOLERs
+                    .OrderBy(x => x.F_ID)
+                    .FirstOrDefaultAsync();
+                if (spool != null)
+                {
+                    PRINTERS_QUEUE newPrint = new PRINTERS_QUEUE
+                    {
+                        F_CreatedBy = "Testing",
+                        F_CreatedDate = DateTime.Now,
+                        F_LABELS_TO_PRINT = 1,
+                        F_PRINTER_ID = spool.F_PRINTER_ID,
+                        F_STATE = (int)(PWWHEntitiesEnums.enum_PrintersQueuesState.RequiereForPrinting)
+                    };
+                    _dbContext.PRINTERS_QUEUEs.Add(newPrint);
+                    try
+                    {
+                        await _dbContext.SaveChangesAsync();
+
+                        return newPrint.F_ID;
+                    }
+                    catch (Exception ex)
+                    {
+
+                        return null;
+                    }
+
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+            
         }
     }
 }
