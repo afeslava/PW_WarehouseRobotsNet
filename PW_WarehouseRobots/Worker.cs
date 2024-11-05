@@ -1,6 +1,7 @@
 using Imectools.DBPW_Management.DbMethods;
 using Imectools.PWWarehouse.Entities;
 using Imectools.PWWarehouse.PWContext.Robots;
+using PW_WarehoseRobots;
 using System;
 
 namespace PW_WarehouseRobots
@@ -142,6 +143,7 @@ namespace PW_WarehouseRobots
                 using (var scope = _scopeFactory.CreateScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<PW_WarehouseContext>();
+                    var printerClient = scope.ServiceProvider.GetRequiredService<SocketPrinterClient>();
 
                     // Pass the scoped DbContext to your PrintingDBMethods
                     var printing = new PrintingDBMethods(dbContext);
@@ -153,6 +155,29 @@ namespace PW_WarehouseRobots
                     var returnValue = new OutputParameter<int>();
                     PW_WarehouseContextProcedures callSPs = new PW_WarehouseContextProcedures(dbContext);
                     var getTtextToSend = await callSPs.SP_TEST_PRINT_ZEBRA_EPLAsync((int)spooler.F_ID, result, resultText, returnValue);
+
+                    if (resultText.Value.Length > 0)
+                    {
+                        try
+                        {
+                            if (await printerClient.ConnectAsync())
+                            {
+                                await printerClient.SendAsciiAsync(resultText.Value);
+                                _logger.LogWarning("Sending by socket to printer");
+                                _logger.LogInformation(resultText.Value);
+                            }
+                            else
+                            {
+                                _logger.LogError("Failed to connect to the printer.");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+
+                            _logger.LogError(ex, "An error occurred while sending data to the printer.");
+                        }
+                       
+                    }
                     
                     return (true, resultText.Value ?? "" );
 
