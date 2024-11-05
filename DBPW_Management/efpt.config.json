@@ -31,6 +31,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[PRINTERS_QUEUE]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[PRODUCTS]",
          "ObjectType": 0
       },

@@ -77,4 +77,9 @@ public partial class PRINT_SPOOLER
 
     [Column(TypeName = "datetime")]
     public DateTime? F_LastModifiedDate { get; set; }
+
+    /// <summary>
+    /// Si este registro esta eliminado no se debe poder imprimir
+    /// </summary>
+    public bool F_ISEDELETED { get; set; }
 }

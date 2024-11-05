@@ -18,6 +18,7 @@ namespace Imectools.PWWarehouse.PWContext.Robots.Configurations
 
             entity.Property(e => e.F_CREATION_DATE).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.F_CreatedDate).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.F_ISEDELETED).HasComment("Si este registro esta eliminado no se debe poder imprimir");
             entity.Property(e => e.F_USER_ID).HasDefaultValue("IMECTECH");
 
             OnConfigurePartial(entity);

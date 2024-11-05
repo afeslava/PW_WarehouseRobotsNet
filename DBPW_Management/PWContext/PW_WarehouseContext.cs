@@ -19,6 +19,8 @@ public partial class PW_WarehouseContext : DbContext
 
     public virtual DbSet<ORDER> ORDERs { get; set; }
 
+    public virtual DbSet<PRINTERS_QUEUE> PRINTERS_QUEUEs { get; set; }
+
     public virtual DbSet<PRINT_SPOOLER> PRINT_SPOOLERs { get; set; }
 
     public virtual DbSet<PRINT_SPOOLER_HISTORY> PRINT_SPOOLER_HISTORies { get; set; }
@@ -29,6 +31,7 @@ public partial class PW_WarehouseContext : DbContext
     {
         modelBuilder.ApplyConfiguration(new Configurations.CONTAINERConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.ORDERConfiguration());
+        modelBuilder.ApplyConfiguration(new Configurations.PRINTERS_QUEUEConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.PRINT_SPOOLERConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.PRINT_SPOOLER_HISTORYConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.PRODUCTConfiguration());
