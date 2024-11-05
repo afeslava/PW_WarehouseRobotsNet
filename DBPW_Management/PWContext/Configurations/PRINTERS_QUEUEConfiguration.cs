@@ -12,7 +12,7 @@ namespace Imectools.PWWarehouse.PWContext.Robots.Configurations
     {
         public void Configure(EntityTypeBuilder<PRINTERS_QUEUE> entity)
         {
-            entity.HasKey(e => e.F_ID).HasName("PK__PRINTERS__2C6EC7C3C419105B");
+            entity.HasKey(e => e.F_ID).HasName("PK__tmp_ms_x__2C6EC7C363935916");
 
             entity.Property(e => e.F_CreatedDate).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.F_LABELS_TO_PRINT).HasDefaultValue(1);

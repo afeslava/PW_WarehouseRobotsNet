@@ -14,6 +14,8 @@ public partial class PRINTERS_QUEUE
     [Key]
     public int F_ID { get; set; }
 
+    public long F_PRINT_SPOOLER_ID { get; set; }
+
     public int F_STATE { get; set; }
 
     public int F_LABELS_TO_PRINT { get; set; }

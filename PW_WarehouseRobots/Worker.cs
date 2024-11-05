@@ -1,4 +1,5 @@
 using Imectools.DBPW_Management.DbMethods;
+using Imectools.PWWarehouse.Entities;
 using Imectools.PWWarehouse.PWContext.Robots;
 using System;
 
@@ -29,23 +30,32 @@ namespace PW_WarehouseRobots
 
                 try
                 {
-                    int newRandom = _random.Next(1, 3);
+                    int newRandom = _random.Next(1, 6);
                     _logger.LogInformation($"New Random = {newRandom}");
                     if ( newRandom == 1) // Generates a random number between 1 and 5
                     {
                         await Testing(stoppingToken);
                     }
-                    await ProcessNewRecordsAsync(stoppingToken);
+                    var nextToPrint = await ProcessNewRecordsAsync(stoppingToken);
+                    if (nextToPrint != null)
+                    {
+                        await SendToPrint(nextToPrint);
+
+                    }
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "An error occurred while processing records.");
                 }
 
-                await Task.Delay(5000, stoppingToken);
+                await Task.Delay(1000, stoppingToken);
             }
         }
-
+        /// <summary>
+        /// EL único propósito de este método es crear un nuevo registro para imprimir, de una forma tan simple como buscar un registro y enviarlo a la cola de Impresión.
+        /// </summary>
+        /// <param name="stoppingToken"></param>
+        /// <returns></returns>
         private async Task<bool> Testing(CancellationToken stoppingToken)
         {
             /*
@@ -57,7 +67,12 @@ namespace PW_WarehouseRobots
             try
             {
                 // Create a new scope for each operation involving the DbContext
-                _logger.LogInformation($"Testing, create a new id: {DateTimeOffset.Now}");
+                var originalColor = Console.ForegroundColor;
+                Console.ForegroundColor = ConsoleColor.Red; // Choose your color
+                _logger.LogInformation($"\r\n Creating a new id: {DateTimeOffset.Now}");
+                Console.ForegroundColor = originalColor; // Reset color to the origina
+                
+
                 using (var scope = _scopeFactory.CreateScope())
                 {
                     // Resolve the scoped PW_WarehouseContext within the new scope
@@ -68,6 +83,7 @@ namespace PW_WarehouseRobots
 
                     // Perform the database operation
                     var next = await printing.CreateTestingRecordToPrintAsync();
+                    
                     _logger.LogInformation($"{nameof(Worker)}: Send To Print {(next != null ? next : "null")}");
                 }
                 return true;
@@ -78,7 +94,12 @@ namespace PW_WarehouseRobots
                 return false;
             }
         }
-        private async Task ProcessNewRecordsAsync(CancellationToken stoppingToken)
+        /// <summary>
+        /// Este método busca el siguiente mensaje para envíar a imprimir y retorna el registro si lo encuentra.
+        /// </summary>
+        /// <param name="stoppingToken"></param>
+        /// <returns></returns>
+        private async Task<PRINTERS_QUEUE?> ProcessNewRecordsAsync(CancellationToken stoppingToken)
         {
             try
             {
@@ -94,12 +115,56 @@ namespace PW_WarehouseRobots
                     // Perform the database operation
                     var next = await printing.GetNextRecordAsync(null);
                     _logger.LogInformation($"{nameof(Worker)}: {(next != null ? next.F_ID : "nothing")}");
+                    if (next != null)
+                    {
+                        var sendedResult = await SendToPrint(next);
+                        if (sendedResult.Ok)
+                        {
+                            _logger.LogInformation($"SENDING TO PRINT  \n\r{sendedResult.Message}");
+                        }
+
+                    }
+                    return next;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ProcessNewRecordsAsync");
+                return null;
             }
+        }
+
+
+        private async Task<(bool Ok, string Message) > SendToPrint(PRINTERS_QUEUE queueToPrint)
+        {
+            try
+            {
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<PW_WarehouseContext>();
+
+                    // Pass the scoped DbContext to your PrintingDBMethods
+                    var printing = new PrintingDBMethods(dbContext);
+                    var spooler = await printing.GetPrinterSpoolerById(queueToPrint.F_PRINT_SPOOLER_ID);
+
+                    // 
+                    var result = new OutputParameter<string>();
+                    var resultText = new OutputParameter<string>();
+                    var returnValue = new OutputParameter<int>();
+                    PW_WarehouseContextProcedures callSPs = new PW_WarehouseContextProcedures(dbContext);
+                    var getTtextToSend = await callSPs.SP_TEST_PRINT_ZEBRA_EPLAsync((int)spooler.F_ID, result, resultText, returnValue);
+                    
+                    return (true, resultText.Value ?? "" );
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+                _logger.LogError(ex, "ProcessNewRecordsAsync");
+            }
+
+            return (false, "SIN ANALIZAR");
         }
     }
 }
