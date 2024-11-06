@@ -40,7 +40,7 @@ namespace PW_WarehoseRobots
             }
         }
 
-        public async Task SendAsciiAsync(string asciiData)
+        public async Task SendAsciiAsync(string asciiData, int timeoutMilliseconds = 5000)
         {
             if (_networkStream == null)
             {
@@ -49,9 +49,28 @@ namespace PW_WarehoseRobots
             }
 
             byte[] data = Encoding.ASCII.GetBytes(asciiData);
-            await _networkStream.WriteAsync(data, 0, data.Length);
-            _logger.LogInformation("Sent data to printer: {Data}", asciiData);
+
+            // Create a CancellationTokenSource with the specified timeout
+            using var cts = new CancellationTokenSource(timeoutMilliseconds);
+
+            try
+            {
+                // Attempt to write asynchronously with a timeout
+                await _networkStream.WriteAsync(data, 0, data.Length, cts.Token);
+                _logger.LogInformation("Sent data to printer: {Data}", asciiData);
+            }
+            catch (OperationCanceledException)
+            {
+                _logger.LogError("Send operation timed out after {Timeout} ms.", timeoutMilliseconds);
+                throw new TimeoutException($"Send operation timed out after {timeoutMilliseconds} ms.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while sending data to the printer.");
+                throw; // Rethrow the original exception
+            }
         }
+
 
         public async ValueTask DisposeAsync()
         {
