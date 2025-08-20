@@ -6,6 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace PW_WarehoseRobots
 {
+    /// <summary>
+    /// Permite escribir al socket de la impresora
+    /// </summary>
     public class SocketPrinterClient : IAsyncDisposable
     {
         private readonly ILogger<SocketPrinterClient> _logger;

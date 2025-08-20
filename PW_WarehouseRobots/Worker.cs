@@ -6,6 +6,9 @@ using System;
 
 namespace PW_WarehouseRobots
 {
+    /// <summary>
+    /// El worker esta encargado de realizar la impresión de los registros en la cola de impresión.
+    /// </summary>
     public class Worker : BackgroundService
     {
         private readonly ILogger<Worker> _logger;

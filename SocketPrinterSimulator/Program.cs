@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 
 namespace PrinterSimulator
 {
+    /// <summary>
+    /// Simulador de una impresora ethernet
+    /// </summary>
     class Program
     {
         private static string _ipAddress;
